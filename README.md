@@ -130,8 +130,11 @@ Highlights: JWT authentication with role-based route protection · scan upload w
 ### Prerequisites
 
 - Python 3.10+, Node.js 18+, npm
-- Trained weights `best_effnetv2s_msccm.pth` placed in the repository root
-  *(not committed because of size; without them the API starts with random weights for demo purposes)*
+- Trained weights `best_effnetv2s_msccm.pth` placed in the repository root (or point `MODEL_PATH` at them)
+  *(not committed because of size)*. Without them the API still starts, but `/api/health` reports
+  `"model_status": "missing_weights"` and every prediction request returns **HTTP 503**. It never
+  falls back to random weights unless you explicitly set `ALLOW_UNTRAINED_MODEL=1` for front-end
+  development, and even then each prediction is flagged as untrained.
 
 ### 1 · Backend
 

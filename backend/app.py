@@ -1,17 +1,19 @@
 import os
+from dotenv import load_dotenv
+
+# Load backend/.env before importing modules that read settings at import time,
+# and regardless of the directory the server is started from.
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from model_loader import load_model
 from inference import predict_image
 from database import init_db, log_audit, SessionLocal, User
 from auth import register_auth_routes, get_current_user, require_auth, generate_token
 from routes_patients import patients_bp
 from routes_scans import scans_bp
 from routes_admin import admin_bp
-from dotenv import load_dotenv
 import google.generativeai as genai
-
-load_dotenv()
 
 # ── Configure Gemini LLM ──
 GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
@@ -39,14 +41,18 @@ init_db()
 print("=" * 60)
 print("  Initializing EfficientNetV2-MSCCM model...")
 print("=" * 60)
-try:
-    model, device = load_model()
-    model_loaded = True
-except Exception as e:
-    print(f"CRITICAL ERROR loading model: {e}")
-    model = None
-    device = "cpu"
-    model_loaded = False
+import model_state
+
+if not model_state.initialise():
+    print("!" * 60)
+    print("  MODEL NOT LOADED - prediction endpoints will return HTTP 503.")
+    print(f"  {model_state.error}")
+    print("!" * 60)
+
+
+def model_unavailable_response():
+    """503 response used whenever a prediction is requested without trained weights."""
+    return jsonify(model_state.unavailable_payload()), 503
 
 # ── Register auth routes ──
 register_auth_routes(app)
@@ -60,9 +66,12 @@ app.register_blueprint(admin_bp)
 @app.route("/api/health", methods=["GET"])
 def health_check():
     """Basic health check to verify the server is up."""
+    model_status = ("untrained" if model_state.untrained
+                    else "ready" if model_state.loaded else "missing_weights")
     return jsonify({
-        "status": "healthy",
-        "model_loaded": model_loaded,
+        "status": "healthy" if model_status == "ready" else "degraded",
+        "model_loaded": model_state.loaded,
+        "model_status": model_status,
         "database": "connected"
     }), 200
 
@@ -396,6 +405,9 @@ def predict():
 
     file = request.files["image_file"]
 
+    if not model_state.loaded:
+        return model_unavailable_response()
+
     if file.filename == "":
         return jsonify({"error": "Empty file name."}), 400
 
@@ -405,18 +417,21 @@ def predict():
         return jsonify({"error": f"Unsupported file format '{ext}'. Use JPEG or PNG."}), 400
 
     try:
-        predicted_class, confidence, grade_index, all_probabilities, suggestions = predict_image(file, model, device)
+        predicted_class, confidence, grade_index, all_probabilities, suggestions = predict_image(file, model_state.model, model_state.device)
 
         if predicted_class is None:
             return jsonify({"error": "Failed to process image."}), 500
 
-        return jsonify({
+        result = {
             "predicted_class": predicted_class,
             "confidence": float(f"{confidence:.4f}"),
             "grade_index": grade_index,
             "all_probabilities": all_probabilities,
             "suggestions": suggestions,
-        }), 200
+        }
+        if model_state.untrained:
+            result["warning"] = model_state.UNTRAINED_WARNING
+        return jsonify(result), 200
 
     except Exception as e:
         return jsonify({"error": f"Prediction failed: {str(e)}"}), 500

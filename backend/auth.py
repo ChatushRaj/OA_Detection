@@ -7,7 +7,7 @@ from database import SessionLocal, User, log_audit
 
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 SECRET_KEY = os.environ.get("JWT_SECRET")
 if not SECRET_KEY:

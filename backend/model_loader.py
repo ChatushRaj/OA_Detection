@@ -7,6 +7,15 @@ from torchvision.models import efficientnet_v2_s  # pyre-ignore
 MODEL_DIR = os.path.dirname(os.path.dirname(__file__))
 MODEL_FILENAME = "best_effnetv2s_msccm.pth"
 
+# Set ALLOW_UNTRAINED_MODEL=1 only for front-end development without the weights file.
+# Predictions are then random and every response is flagged as untrained.
+def _untrained_model_allowed():
+    return os.getenv("ALLOW_UNTRAINED_MODEL", "").lower() in ("1", "true", "yes")
+
+
+class ModelWeightsMissingError(FileNotFoundError):
+    """Raised when the trained weights file is not available."""
+
 
 class MSCCM(nn.Module):
     def __init__(self, channels, reduction=16):
@@ -64,24 +73,29 @@ def load_model(custom_weights_path=None):
         Tuple of (model, device).
 
     Raises:
-        FileNotFoundError: If the .pth file is not found.
+        ModelWeightsMissingError: If the .pth file is not found (unless
+            ALLOW_UNTRAINED_MODEL=1 is set for front-end development).
         RuntimeError: If weights cannot be loaded.
     """
-    weights_path = custom_weights_path if custom_weights_path else os.path.join(MODEL_DIR, MODEL_FILENAME)
-
-    # Ensure the model directory exists
-    os.makedirs(MODEL_DIR, exist_ok=True)
+    weights_path = (custom_weights_path or os.getenv("MODEL_PATH")
+                    or os.path.join(MODEL_DIR, MODEL_FILENAME))
 
     if not os.path.exists(weights_path):
-        print(f"WARNING: Model file not found at {weights_path}")
-        print("Creating model with random weights for demo purposes.")
-        print(f"Place your trained weights at: {weights_path}")
+        if not _untrained_model_allowed():
+            raise ModelWeightsMissingError(
+                f"Trained weights not found at {weights_path}. Download {MODEL_FILENAME} "
+                "(see README > Getting started) and place it there, or set MODEL_PATH. "
+                "Predictions are disabled until the weights are present.")
 
-        # Create model without pretrained weights (demo / fallback)
+        print("!" * 60)
+        print("  ALLOW_UNTRAINED_MODEL is set: using RANDOM weights.")
+        print("  Predictions are meaningless and will be flagged as untrained.")
+        print("!" * 60)
         model = EfficientNetV2S_MSCCM(num_classes=5)
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         model = model.to(device)
         model.eval()
+        model.is_untrained = True
         return model, device
 
     # Verify file is not empty

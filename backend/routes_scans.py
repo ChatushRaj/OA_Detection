@@ -4,6 +4,8 @@ from flask import Blueprint, request, jsonify, g, send_file
 from werkzeug.utils import secure_filename
 from database import SessionLocal, Scan, Patient, log_audit
 from auth import require_auth, require_role, decode_token
+import model_state
+from inference import predict_image
 
 scans_bp = Blueprint("scans", __name__, url_prefix="/api/scans")
 
@@ -133,6 +135,10 @@ def upload_scan():
     if file.filename == "":
         return jsonify({"error": "Empty file name."}), 400
 
+    if not model_state.loaded:
+        # Refuse instead of storing a scan without a grade.
+        return jsonify(model_state.unavailable_payload()), 503
+
     allowed_ext = {".jpg", ".jpeg", ".png"}
     ext = os.path.splitext(file.filename)[1].lower()
     if ext not in allowed_ext:
@@ -166,13 +172,12 @@ def upload_scan():
         all_probs = {}
         suggestions = {}
 
-        try:
-            from app import model, device
-            from inference import predict_image
-            with open(filepath, "rb") as img_file:
-                predicted_class, confidence, grade_index, all_probs, suggestions = predict_image(img_file, model, device)
-        except Exception as e:
-            print(f"  Inference error (non-fatal): {e}")
+        with open(filepath, "rb") as img_file:
+            predicted_class, confidence, grade_index, all_probs, suggestions = predict_image(
+                img_file, model_state.model, model_state.device)
+        if predicted_class is None:
+            os.remove(filepath)
+            return jsonify({"error": "The image could not be analysed. Please upload a clear knee X-ray."}), 422
 
         # Save scan record
         scan = Scan(
@@ -195,7 +200,10 @@ def upload_scan():
         log_audit(user.id, "SCAN_UPLOADED", f"scan/{scan.id}",
                   {"patient_id": patient_id, "filename": filename}, request.remote_addr)
 
-        return jsonify({"scan": result, "message": "Scan uploaded and analyzed."}), 201
+        response = {"scan": result, "message": "Scan uploaded and analyzed."}
+        if model_state.untrained:
+            response["warning"] = model_state.UNTRAINED_WARNING
+        return jsonify(response), 201
     except Exception as e:
         session.rollback()
         import traceback
