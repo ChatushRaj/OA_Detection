@@ -49,6 +49,9 @@ This project tackles that with a pretrained **EfficientNetV2-S** backbone extend
 |---|:---:|
 | EfficientNetV2-S + MSCCM — published version ([notebook](training/effnetv2s_msccm.ipynb)) | **79.35 %** |
 | Refined version after publication | **80.15 %** |
+| **Weights included in this repository** — retrained with [`train.py`](training/train.py) on a Colab T4, Dec 2026 ([log](training/runs/2026-12-colab/)) | **78.35 %** |
+
+The included `best_effnetv2s_msccm.pth` is the retrained model; its score is within the normal run-to-run variation of the published one. Its per-grade accuracy is 66.8 / 69.5 / 65.0 / 91.5 / 99.0 % (grades 0–4), with severe and moderate OA again recognised almost perfectly.
 
 <p align="center">
   <img src="docs/images/training-results.png" alt="Loss and accuracy curves over 25 epochs, and the confusion matrix on the 2,000-image test set" width="900">
@@ -64,6 +67,13 @@ This project tackles that with a pretrained **EfficientNetV2-S** backbone extend
 | 4 · Severe | 399 / 400 | 99.8 % |
 
 Severe and moderate OA are recognised almost perfectly. Most errors sit between the three early grades: healthy knees are often predicted as doubtful (116 cases), which matches how hard these grades are to tell apart, even for radiologists.
+
+<details>
+<summary>Training curves and confusion matrix of the included weights</summary>
+
+![Loss and accuracy curves and test-set confusion matrix of the included weights](docs/images/training-results-included-weights.png)
+
+</details>
 
 **What did not help.** Several additions that looked promising were evaluated and removed because they *lowered* accuracy: a gated fusion unit, a two-stage attention module, MixUp augmentation and differential learning rates.
 
@@ -130,9 +140,8 @@ Highlights: JWT authentication with role-based route protection · scan upload w
 ### Prerequisites
 
 - Python 3.10+, Node.js 18+, npm
-- Trained weights `best_effnetv2s_msccm.pth` placed in the repository root (or point `MODEL_PATH` at them).
-  They are not stored in the repository: train them once on a free Kaggle GPU (about 48 minutes) by following
-  [`training/TRAINING.md`](training/TRAINING.md). Without them the API still starts, but `/api/health` reports
+- Trained weights: **included** as `best_effnetv2s_msccm.pth` in the repository root (85 MB, 78.35 % test accuracy).
+  To use other weights, set `MODEL_PATH`; to retrain, follow [`training/TRAINING.md`](training/TRAINING.md). Without them the API still starts, but `/api/health` reports
   `"model_status": "missing_weights"` and every prediction request returns **HTTP 503**. It never
   falls back to random weights unless you explicitly set `ALLOW_UNTRAINED_MODEL=1` for front-end
   development, and even then each prediction is flagged as untrained.

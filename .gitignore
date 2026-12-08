@@ -33,3 +33,6 @@ backend/uploads/
 Thumbs.db
 .vscode/
 .idea/
+
+# Keep the published model weights
+!best_effnetv2s_msccm.pth
