@@ -20,6 +20,10 @@ a Flask inference API, a Next.js dashboard, a React Native mobile app and a Gemi
 
 ---
 
+## ▶ Demo video (25 s)
+
+[▶ Watch the 25-second demo](docs/demo.mp4)
+
 ## Contents
 
 - [Overview](#overview)
