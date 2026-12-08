@@ -12,7 +12,18 @@ from sklearn.metrics import accuracy_score, confusion_matrix, ConfusionMatrixDis
 TRAIN_PATH = "/kaggle/input/knee-osteoarthritis-dataset-with-class-balance/Knee Osteoarthritis Dataset/train"
 TEST_PATH  = "/kaggle/input/knee-osteoarthritis-dataset-with-class-balance/Knee Osteoarthritis Dataset/test"
 
-BEST_MODEL_PATH = "/kaggle/working/best_effnetv2s_msccm.pth"
+OUTPUT_DIR = "/kaggle/working"
+BEST_MODEL_PATH = f"{OUTPUT_DIR}/best_effnetv2s_msccm.pth"
+
+# Fixed seed so a re-run gives (almost) the same result. GPU kernels are not fully
+# deterministic, so expect differences of a few tenths of a percent.
+SEED = 42
+import os, random, json
+import numpy as np
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+torch.cuda.manual_seed_all(SEED)
 
 class_names = ["Healthy", "Doubtful", "Minimal", "Moderate", "Severe"]
 
@@ -199,6 +210,7 @@ plt.plot(epochs, train_losses, label="Train Loss")
 plt.plot(epochs, val_losses, label="Val Loss")
 plt.legend()
 plt.title("Loss Curve")
+plt.savefig(f"{OUTPUT_DIR}/loss_curve.png", dpi=120, bbox_inches="tight")
 plt.show()
 
 plt.figure()
@@ -206,10 +218,11 @@ plt.plot(epochs, train_accs, label="Train Accuracy")
 plt.plot(epochs, val_accs, label="Val Accuracy")
 plt.legend()
 plt.title("Accuracy Curve")
+plt.savefig(f"{OUTPUT_DIR}/accuracy_curve.png", dpi=120, bbox_inches="tight")
 plt.show()
 
 
-model.load_state_dict(torch.load(BEST_MODEL_PATH))
+model.load_state_dict(torch.load(BEST_MODEL_PATH, map_location=device))
 model.eval()
 
 all_preds, all_labels = [], []
@@ -228,6 +241,21 @@ print(f"\n🎯 FINAL TEST ACCURACY: {test_acc*100:.2f}%")
 cm = confusion_matrix(all_labels, all_preds)
 ConfusionMatrixDisplay(cm, display_labels=class_names).plot(cmap="Blues")
 plt.title("Final Confusion Matrix")
+plt.savefig(f"{OUTPUT_DIR}/confusion_matrix.png", dpi=120, bbox_inches="tight")
 plt.show()
+
+# Everything needed to update the README in one small file
+with open(f"{OUTPUT_DIR}/results.json", "w") as f:
+    json.dump({
+        "test_accuracy": round(float(test_acc), 4),
+        "best_epoch_val_accuracy": round(float(best_val_acc), 4),
+        "epochs": EPOCHS,
+        "seed": SEED,
+        "class_names": class_names,
+        "confusion_matrix": cm.tolist(),
+        "history": {"train_loss": train_losses, "val_loss": val_losses,
+                    "train_acc": train_accs, "val_acc": val_accs},
+    }, f, indent=2)
+print(f"Saved weights, figures and results.json to {OUTPUT_DIR}")
 
 

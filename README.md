@@ -104,7 +104,7 @@ flowchart LR
 | Epochs / batch size | 25 / 16 |
 | Hardware | NVIDIA Tesla T4 (Kaggle) |
 
-The full training script is in [`training/train.py`](training/train.py).
+The full training script is in [`training/train.py`](training/train.py); [`training/TRAINING.md`](training/TRAINING.md) walks through running it on Kaggle.
 
 ## Application
 
@@ -130,8 +130,9 @@ Highlights: JWT authentication with role-based route protection · scan upload w
 ### Prerequisites
 
 - Python 3.10+, Node.js 18+, npm
-- Trained weights `best_effnetv2s_msccm.pth` placed in the repository root (or point `MODEL_PATH` at them)
-  *(not committed because of size)*. Without them the API still starts, but `/api/health` reports
+- Trained weights `best_effnetv2s_msccm.pth` placed in the repository root (or point `MODEL_PATH` at them).
+  They are not stored in the repository: train them once on a free Kaggle GPU (about 48 minutes) by following
+  [`training/TRAINING.md`](training/TRAINING.md). Without them the API still starts, but `/api/health` reports
   `"model_status": "missing_weights"` and every prediction request returns **HTTP 503**. It never
   falls back to random weights unless you explicitly set `ALLOW_UNTRAINED_MODEL=1` for front-end
   development, and even then each prediction is flagged as untrained.
