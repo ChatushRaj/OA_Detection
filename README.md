@@ -49,9 +49,9 @@ This project tackles that with a pretrained **EfficientNetV2-S** backbone extend
 |---|:---:|
 | EfficientNetV2-S + MSCCM — published version ([notebook](training/effnetv2s_msccm.ipynb)) | **79.35 %** |
 | Refined version after publication | **80.15 %** |
-| **Weights included in this repository** — retrained with [`train.py`](training/train.py) on a Colab T4, Dec 2026 ([log](training/runs/2026-12-colab/)) | **78.35 %** |
+| **Weights included in this repository** — retrained with [`train.py`](training/train.py) on a Colab T4, Dec 2026 ([log](training/runs/2026-12-colab/)) | **78.35 %** single view · **79.05 %** with 3-way TTA |
 
-The included `best_effnetv2s_msccm.pth` is the retrained model; its score is within the normal run-to-run variation of the published one. Its per-grade accuracy is 66.8 / 69.5 / 65.0 / 91.5 / 99.0 % (grades 0–4), with severe and moderate OA again recognised almost perfectly.
+The included `best_effnetv2s_msccm.pth` is the retrained model; its score is within the normal run-to-run variation of the published one. The API averages three views of every X-ray (original, horizontal flip, 240 → 224 centre crop), the same test-time augmentation measured by [`training/evaluate_tta.py`](training/evaluate_tta.py); set `USE_TTA=0` for single-view predictions. Its per-grade accuracy is 66.8 / 69.5 / 65.0 / 91.5 / 99.0 % (grades 0–4), with severe and moderate OA again recognised almost perfectly.
 
 <p align="center">
   <img src="docs/images/training-results.png" alt="Loss and accuracy curves over 25 epochs, and the confusion matrix on the 2,000-image test set" width="900">

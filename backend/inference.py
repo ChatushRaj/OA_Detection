@@ -1,3 +1,4 @@
+import os
 import torch  # pyre-ignore
 import torchvision.transforms as transforms  # pyre-ignore
 from PIL import Image  # pyre-ignore
@@ -72,15 +73,35 @@ GRADE_SUGGESTIONS = {
 
 # Preprocessing pipeline — matches training notebook exactly
 # The training used Grayscale(3ch) → Resize(224) → ToTensor → Normalize(ImageNet)
+_normalize = transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
 preprocess = transforms.Compose([
     transforms.Grayscale(num_output_channels=3),
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
-    transforms.Normalize(
-        mean=[0.485, 0.456, 0.406],
-        std=[0.229, 0.224, 0.225],
-    ),
+    _normalize,
 ])
+
+# Test-time augmentation (TTA): the reported test accuracy averages the logits of
+# three views of each X-ray - original, horizontal flip, and resize-to-240 + centre
+# crop to 224 (see training/evaluate_tta.py). Set USE_TTA=0 to score one view only.
+USE_TTA = os.getenv("USE_TTA", "1").lower() not in ("0", "false", "no")
+TTA_VIEWS = [
+    preprocess,
+    transforms.Compose([
+        transforms.Grayscale(num_output_channels=3),
+        transforms.Resize((224, 224)),
+        transforms.RandomHorizontalFlip(p=1.0),
+        transforms.ToTensor(),
+        _normalize,
+    ]),
+    transforms.Compose([
+        transforms.Grayscale(num_output_channels=3),
+        transforms.Resize((240, 240)),
+        transforms.CenterCrop(224),
+        transforms.ToTensor(),
+        _normalize,
+    ]),
+]
 
 
 def predict_image(image_file, model, device):
@@ -101,14 +122,15 @@ def predict_image(image_file, model, device):
         image = Image.open(image_file)
 
         # ── Step 2: Preprocess (Grayscale→RGB, Resize, Tensor, Normalize) ──
-        img_tensor = preprocess(image).unsqueeze(0).to(device)
+        views = TTA_VIEWS if USE_TTA else [preprocess]
+        img_batch = torch.stack([view(image) for view in views]).to(device)
 
-        # ── Step 3: Model inference ──
+        # ── Step 3: Model inference (logits averaged over the TTA views) ──
         with torch.no_grad():
-            outputs = model(img_tensor)
+            logits = model(img_batch).mean(dim=0)
 
             # Apply softmax to convert logits → probabilities
-            probabilities = torch.nn.functional.softmax(outputs[0], dim=0)
+            probabilities = torch.nn.functional.softmax(logits, dim=0)
 
             # Get all class probabilities
             all_probs = {CLASS_LABELS[i]: float(f"{probabilities[i].item():.4f}") for i in range(5)}
