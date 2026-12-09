@@ -48,10 +48,9 @@ This project tackles that with a pretrained **EfficientNetV2-S** backbone extend
 | Model | Test accuracy (5 KL grades) |
 |---|:---:|
 | EfficientNetV2-S + MSCCM — published version ([notebook](training/effnetv2s_msccm.ipynb)) | **79.35 %** |
-| Refined version after publication | **80.15 %** |
-| **Weights included in this repository** — retrained with [`train.py`](training/train.py) on a Colab T4, Dec 2026 ([log](training/runs/2026-12-colab/)) | **78.35 %** single view · **79.05 %** with 3-way TTA |
+| **Refined version — weights included in this repository** ([notebook](training/final_tta.ipynb), Kaggle T4 ×2, Dec 2026, [run record](training/runs/2026-12-kaggle/)) | **79.30 %** single view · **80.40 %** with 3-way TTA |
 
-The included `best_effnetv2s_msccm.pth` is the retrained model; its score is within the normal run-to-run variation of the published one. The API averages three views of every X-ray (original, horizontal flip, 240 → 224 centre crop), the same test-time augmentation measured by [`training/evaluate_tta.py`](training/evaluate_tta.py); set `USE_TTA=0` for single-view predictions. Its per-grade accuracy is 66.8 / 69.5 / 65.0 / 91.5 / 99.0 % (grades 0–4), with severe and moderate OA again recognised almost perfectly.
+The included `best_effnetv2s_msccm.pth` comes from the refined notebook. The API averages three views of every X-ray (original, horizontal flip, 240 → 224 centre crop), exactly the test-time augmentation the notebook evaluates and [`training/evaluate_tta.py`](training/evaluate_tta.py) reproduces; set `USE_TTA=0` for single-view predictions. With TTA its per-grade accuracy is 64.5 / 79.0 / 70.0 / 89.0 / 99.5 % (grades 0–4), weighted F1 is 0.804, and one-vs-rest ROC AUC ranges from 0.90 (healthy) to 1.00 (severe).
 
 <p align="center">
   <img src="docs/images/training-results.png" alt="Loss and accuracy curves over 25 epochs, and the confusion matrix on the 2,000-image test set" width="900">
@@ -69,9 +68,11 @@ The included `best_effnetv2s_msccm.pth` is the retrained model; its score is wit
 Severe and moderate OA are recognised almost perfectly. Most errors sit between the three early grades: healthy knees are often predicted as doubtful (116 cases), which matches how hard these grades are to tell apart, even for radiologists.
 
 <details>
-<summary>Training curves and confusion matrix of the included weights</summary>
+<summary>Training curves, confusion matrix and ROC curves of the included weights (80.40 % with TTA)</summary>
 
 ![Loss and accuracy curves and test-set confusion matrix of the included weights](docs/images/training-results-included-weights.png)
+
+![Per-grade ROC curves of the included weights with 3-way TTA](docs/images/roc-included-weights.png)
 
 </details>
 
@@ -140,7 +141,7 @@ Highlights: JWT authentication with role-based route protection · scan upload w
 ### Prerequisites
 
 - Python 3.10+, Node.js 18+, npm
-- Trained weights: **included** as `best_effnetv2s_msccm.pth` in the repository root (85 MB, 78.35 % test accuracy).
+- Trained weights: **included** as `best_effnetv2s_msccm.pth` in the repository root (85 MB, 80.40 % test accuracy with 3-way TTA).
   To use other weights, set `MODEL_PATH`; to retrain, follow [`training/TRAINING.md`](training/TRAINING.md). Without them the API still starts, but `/api/health` reports
   `"model_status": "missing_weights"` and every prediction request returns **HTTP 503**. It never
   falls back to random weights unless you explicitly set `ALLOW_UNTRAINED_MODEL=1` for front-end

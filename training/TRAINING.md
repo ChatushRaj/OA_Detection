@@ -1,6 +1,6 @@
 # Training the model (getting `best_effnetv2s_msccm.pth`)
 
-Trained weights are included in the repository root (`best_effnetv2s_msccm.pth`, 78.35 % test accuracy). Follow this guide to reproduce or improve them. A run takes about **50 minutes** on a free Tesla T4, either on Kaggle or on Google Colab.
+Trained weights are included in the repository root (`best_effnetv2s_msccm.pth`, 80.40 % test accuracy with 3-way TTA, produced by [`final_tta.ipynb`](final_tta.ipynb) on Kaggle). Follow this guide to reproduce or improve them. A run takes about **50 minutes** on a free Tesla T4, either on Kaggle or on Google Colab. The earlier Colab retrain with `train.py` (78.35 % / 79.05 % with TTA) is kept in [`runs/2026-12-colab`](runs/2026-12-colab/) for reference.
 
 ## On Google Colab (no Kaggle account needed)
 

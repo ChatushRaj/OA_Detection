@@ -1,0 +1,21 @@
+{
+  "notebook": "training/final_tta.ipynb",
+  "platform": "Kaggle, GPU T4 x2",
+  "epochs": 25,
+  "train_images": 8000,
+  "test_images": 2000,
+  "best_val_accuracy_single_view": 0.7930,
+  "test_accuracy_3way_tta": 0.8040,
+  "weighted_f1_3way_tta": 0.8040,
+  "tta_views": ["original 224", "horizontal flip", "resize 240 + centre crop 224"],
+  "class_names": ["Healthy", "Doubtful", "Minimal", "Moderate", "Severe"],
+  "confusion_matrix_3way_tta": [
+    [258, 80, 59, 3, 0],
+    [58, 316, 26, 0, 0],
+    [73, 22, 280, 25, 0],
+    [5, 1, 32, 356, 6],
+    [0, 0, 0, 2, 398]
+  ],
+  "roc_auc_3way_tta": {"Healthy": 0.90, "Doubtful": 0.95, "Minimal": 0.93, "Moderate": 0.99, "Severe": 1.00},
+  "weights_sha256": "ca34a9a91b57f878bcf52e7ec6ccc514e35ee0b13568cbac76ffa20ba85da92e"
+}
