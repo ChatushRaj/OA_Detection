@@ -149,7 +149,7 @@ export default function Chatbot() {
         )}
       </AnimatePresence>
 
-      <style jsx>{`
+      <style jsx global>{`
         .chat-header { 
           display: flex; 
           align-items: center; 

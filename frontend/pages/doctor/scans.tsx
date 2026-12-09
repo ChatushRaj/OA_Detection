@@ -363,7 +363,7 @@ function ScansPage() {
         )}
       </AnimatePresence>
 
-      <style jsx>{`
+      <style jsx global>{`
         /* Toolbar & Global Search overrides are now managed in globals.css */
         .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
         .toolbar-left { flex: 1; min-width: 0; }

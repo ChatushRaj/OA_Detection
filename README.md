@@ -20,9 +20,14 @@ a Flask inference API, a Next.js dashboard, a React Native mobile app and a Gemi
 
 ---
 
-## ▶ Demo video (25 s)
+## ▶ Walkthrough videos
 
-[▶ Watch the 25-second demo](docs/demo.mp4)
+[![Web portal walkthrough: register a patient, grade a knee X-ray, read the report](docs/images/walkthrough-poster.jpg)](docs/walkthrough.mp4)
+
+- [**Web portal, 1 min 51 s**](docs/walkthrough.mp4): a doctor registers a patient, uploads a held-out X-ray (graded KL 3, matching its label), opens the full report and asks the assistant; then the admin dashboard and audit log.
+- [**Mobile app, 38 s**](docs/walkthrough-mobile.mp4): the doctor picks a patient and an X-ray on the phone and gets the KL 4 grade with every class probability.
+
+Both videos are recorded from the running application with the included weights. To try it with the same inputs, use the held-out test X-rays in [`samples/`](samples/) (three per grade; the model grades 10 of these 15 correctly, all misses being one grade apart).
 
 ## Contents
 
@@ -173,13 +178,17 @@ npm install
 npm run dev        # → http://localhost:3000
 ```
 
+The web app talks to `http://localhost:5000` by default; set `NEXT_PUBLIC_API_URL` to use another backend address.
+
 ### 3 · Mobile app
 
 ```bash
 cd mobile
 npm install
-npx expo start     # scan the QR code with Expo Go
+EXPO_PUBLIC_API_URL=http://<your-computer's-LAN-IP>:5000 npx expo start   # scan the QR code with Expo Go
 ```
+
+On a phone, `localhost` is the phone itself, so point `EXPO_PUBLIC_API_URL` at your computer's address on the same Wi-Fi. The Android emulator uses `10.0.2.2` automatically, and `npx expo start --web` runs the app in a browser.
 
 ## API reference
 

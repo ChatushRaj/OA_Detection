@@ -110,7 +110,7 @@ function LogsPage() {
         </MotionCard>
       )}
 
-      <style jsx>{`
+      <style jsx global>{`
         .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--outline-variant); padding-bottom: 20px; }
         .search-wrap { display: flex; align-items: center; gap: 12px; background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); border-radius: 12px; padding: 10px 16px; flex: 1; max-width: 460px; color: var(--outline); transition: all 0.2s; }
         .search-wrap:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-container); color: var(--primary); }

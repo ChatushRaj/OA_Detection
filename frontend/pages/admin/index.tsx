@@ -151,7 +151,7 @@ function AdminDashboard() {
         </motion.div>
       )}
 
-      <style jsx>{`
+      <style jsx global>{`
         .dashboard-content { animation: fadeIn 0.5s ease-out; }
         .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 40px; }
         .stat-card { padding: 24px; border: 1px solid var(--outline-variant); display: flex; flex-direction: column; transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }

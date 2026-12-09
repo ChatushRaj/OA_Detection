@@ -164,7 +164,7 @@ function ProfilePage() {
         </div>
       )}
 
-      <style jsx>{`
+      <style jsx global>{`
         .profile-container { max-width: 800px; margin: 0 auto; }
         
         .profile-masthead { background: white; border: 1.5px solid #f1f5f9; border-radius: 32px; padding: 40px; margin-bottom: 32px; box-shadow: 0 12px 32px -8px rgba(0,0,0,0.03); }

@@ -237,7 +237,7 @@ function PatientDashboard() {
         )}
       </AnimatePresence>
 
-      <style jsx>{`
+      <style jsx global>{`
         .info-banner { display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px; background: #f0f9ff; border: 1px solid #e0f2fe; border-radius: 12px; margin-bottom: 24px; }
         .info-banner-icon { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-container-lowest); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: var(--shadow-soft); }
         .info-banner-title { color: #0369a1; font-weight: 700; font-size: 0.9rem; }

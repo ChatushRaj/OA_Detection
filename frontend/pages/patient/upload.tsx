@@ -243,7 +243,7 @@ function PatientUpload() {
         </motion.div>
       </div>
 
-      <style jsx>{`
+      <style jsx global>{`
         .upload-container { max-width: 1000px; margin: 0 auto; }
         .upload-grid { display: grid; grid-template-columns: 1fr 360px; gap: 24px; align-items: start; }
         

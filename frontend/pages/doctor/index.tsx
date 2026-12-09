@@ -177,7 +177,7 @@ function DoctorDashboard() {
         </>
       )}
 
-      <style jsx>{`
+      <style jsx global>{`
         .stats-grid { display: flex !important; flex-wrap: nowrap !important; gap: 16px; margin-bottom: 32px; width: 100%; overflow-x: visible; }
         .stats-grid > * { flex: 1; min-width: 0; }
         @media (max-width: 639px) { .stats-grid { gap: 10px; } .stat-card { padding: 12px; gap: 8px; } .stat-icon { width: 36px; height: 36px; } .stat-value { font-size: 1.25rem; } .stat-label { font-size: 0.6rem; } }

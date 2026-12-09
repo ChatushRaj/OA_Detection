@@ -96,7 +96,7 @@ export default function DashboardScreen({ navigation }: any) {
                 <View style={styles.topRow}>
                    <View>
                      <Text style={styles.greeting}>WORKSPACE</Text>
-                     <Text style={styles.name}>{user?.full_name}</Text>
+                     <Text style={styles.name} numberOfLines={2}>{user?.full_name}</Text>
                    </View>
                    <View style={styles.avatarPlaceholder}>
                      <Text style={styles.avatarText}>{user?.full_name?.charAt(0)}</Text>
@@ -158,7 +158,7 @@ const getStyles = (theme: any) => StyleSheet.create({
   headerArea: { padding: 24, paddingTop: 40 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32 },
   greeting: { fontSize: 11, color: theme.primary, fontWeight: '900', letterSpacing: 2, marginBottom: 4 },
-  name: { fontSize: 42, fontWeight: '900', color: theme.onSurface, letterSpacing: -1.5 },
+  name: { fontSize: 30, fontWeight: '900', color: theme.onSurface, letterSpacing: -1, flexShrink: 1 },
   avatarPlaceholder: { width: 50, height: 50, borderRadius: 25, backgroundColor: theme.surfaceContainerHigh, justifyContent: 'center', alignItems: 'center' },
   avatarText: { color: theme.onSurface, fontWeight: '800', fontSize: 18 },
   

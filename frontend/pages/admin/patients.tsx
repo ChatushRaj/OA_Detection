@@ -178,7 +178,7 @@ function AdminPatientsPage() {
         )}
       </AnimatePresence>
 
-      <style jsx>{`
+      <style jsx global>{`
         .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; border-bottom: 1px solid var(--outline-variant); padding-bottom: 24px; }
         /* Global .search-wrap handles standardizing and centering icon */
         
