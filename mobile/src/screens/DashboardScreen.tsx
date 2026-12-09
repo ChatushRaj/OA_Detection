@@ -96,7 +96,7 @@ export default function DashboardScreen({ navigation }: any) {
                 <View style={styles.topRow}>
                    <View>
                      <Text style={styles.greeting}>WORKSPACE</Text>
-                     <Text style={styles.name}>{user?.full_name?.split(' ')[0]}</Text>
+                     <Text style={styles.name}>{user?.full_name}</Text>
                    </View>
                    <View style={styles.avatarPlaceholder}>
                      <Text style={styles.avatarText}>{user?.full_name?.charAt(0)}</Text>

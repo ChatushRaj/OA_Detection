@@ -114,7 +114,7 @@ export default function DashboardLayout({ children, title }: { children: ReactNo
         {(title || router.pathname.length > 2) && (
           <header className="mb-10">
             <h1 className="font-headline font-bold text-3xl md:text-4xl text-on-surface mb-2 tracking-tight">
-              {title || `Welcome, ${user.full_name.split(' ')[0]}`}
+              {title || `Welcome, ${user.full_name.replace(/^Dr\.\s*/, '').split(' ')[0]}`}
             </h1>
             <p className="text-on-surface-variant text-sm md:text-base max-w-lg">Access your clinical dashboard overview.</p>
           </header>

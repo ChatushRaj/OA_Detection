@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { useRouter } from "next/router";
+import { API_URL } from "../services/api";
 
 interface UserData {
   id: number;
@@ -40,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-    fetch("http://localhost:5000/api/health", { signal: controller.signal })
+    fetch(`${API_URL}/api/health`, { signal: controller.signal })
       .then(res => {
         clearTimeout(timeoutId);
         if (!res.ok) throw new Error("Backend not healthy");
@@ -70,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Normal login with (username, password)
     const username = tokenOrUsername;
     const password = userOrPassword as string;
-    const res = await fetch("http://localhost:5000/api/auth/login", {
+    const res = await fetch(`${API_URL}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password }),

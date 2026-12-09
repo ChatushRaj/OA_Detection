@@ -34,7 +34,7 @@ export default function LoginScreen() {
       <AnimatedCard delay={100} style={styles.cardWrapper}>
         <View style={styles.card}>
           <View style={styles.brandBadge}>
-             <Text style={styles.brandBadgeText}>VELVET PORTAL</Text>
+             <Text style={styles.brandBadgeText}>KNEE OA GRADING</Text>
           </View>
 
           <Text style={styles.title}>OA Detection</Text>

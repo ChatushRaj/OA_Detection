@@ -50,7 +50,7 @@ function DoctorDashboard() {
   };
 
   return (
-    <DashboardLayout title={`Good Morning, ${user?.full_name?.split(' ')[0] || "Doctor"}`}>
+    <DashboardLayout title={`Good ${new Date().getHours() < 12 ? "morning" : new Date().getHours() < 18 ? "afternoon" : "evening"}, ${user?.full_name || "Doctor"}`}>
       {loading ? (
         <div className="loading-grid">
           {[1,2,3].map(i => <div key={i} className="loading-shimmer" />)}

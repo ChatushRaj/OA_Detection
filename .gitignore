@@ -36,3 +36,4 @@ Thumbs.db
 
 # Keep the published model weights
 !best_effnetv2s_msccm.pth
+*.tsbuildinfo

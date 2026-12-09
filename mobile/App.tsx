@@ -62,7 +62,7 @@ function CustomDrawer({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const { theme, isDarkMode, toggleTheme } = useTheme();
   const styles = getStyles(theme);
-  const navRef = useNavigationContainerRef();
+  const navRef = useNavigationContainerRef<any>();
   const insets = useSafeAreaInsets();
   
   const [isOpen, setIsOpen] = useState(false);
@@ -134,7 +134,7 @@ function CustomDrawer({ children }: { children: React.ReactNode }) {
         ref={navRef}
         onStateChange={() => setCurrentRoute(navRef.getCurrentRoute()?.name || '')}
       >
-        <Stack.Navigator screenOptions={{ 
+        <Stack.Navigator id="app" screenOptions={{ 
             headerStyle: { backgroundColor: theme.background },
             headerShadowVisible: false,
             headerTintColor: theme.onBackground,
@@ -231,7 +231,7 @@ function MainApp() {
   if (!user) {
     return (
       <NavigationContainer>
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Navigator id="auth" screenOptions={{ headerShown: false }}>
           <Stack.Screen name="Login" component={LoginScreen} />
         </Stack.Navigator>
       </NavigationContainer>
